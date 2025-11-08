@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      - MYSQL_ROOT_PASSWORD=wp_root_123
+      - MYSQL_DATABASE=wp_db
+      - MYSQL_USER=wp_user
+      - MYSQL_PASSWORD=wp_pass_123
+    volumes:
+      - wp_db:/var/lib/mysql
+    restart: unless-stopped
+
+  wordpress:
+    image: wordpress:6-apache
+    ports:
+      - "8082:80"
+    environment:
+      - WORDPRESS_DB_HOST=db
+      - WORDPRESS_DB_NAME=wp_db
+      - WORDPRESS_DB_USER=wp_user
+      - WORDPRESS_DB_PASSWORD=wp_pass_123
+    volumes:
+      - wp_html:/var/www/html
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  wp_db:
+  wp_html:
